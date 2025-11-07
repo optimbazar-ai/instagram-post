@@ -1,0 +1,20 @@
+# O'zbek Kontent Fabrikasi - Python Dependencies
+
+# API va So'rovlar
+requests==2.31.0
+python-dotenv==1.0.0
+
+# Video Ishlov Berish
+moviepy==1.0.3
+Pillow==10.1.0
+
+# Instagram
+instagrapi==2.1.2
+
+# Google Gemini (requests orqali ishlaydi, alohida kutubxona kerak emas)
+
+# Audio
+# wave - Python standart kutubxonasi (o'rnatish shart emas)
+
+# Logging va Utilities (standart kutubxonalar)
+# logging, os, sys, time, json, base64

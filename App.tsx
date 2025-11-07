@@ -6,6 +6,8 @@ import { initialProgressSteps } from './constants';
 import { ReelPreview } from './components/ReelPreview';
 import { IconComponents } from './components/IconComponents';
 import { ProgressTracker } from './components/ProgressTracker';
+import { NewsSelector } from './components/NewsSelector';
+import { FootballMatches } from './components/FootballMatches';
 
 const App: React.FC = () => {
   const [topic, setTopic] = useState<string>('');
@@ -33,15 +35,17 @@ const App: React.FC = () => {
       // Step 1: Generate script and image prompt
       updateProgress('script', 'running');
       const scriptData = await generateScriptAndImagePrompt(topic);
-      setReelContent({ script: scriptData.script, imagePrompt: scriptData.imagePrompt });
+      console.log('📝 Gemini yaratgan imagePrompt:', scriptData.imagePrompt);
+      console.log('📺 Gemini yaratgan captions:', scriptData.captions);
+      setReelContent({ script: scriptData.script, imagePrompt: scriptData.imagePrompt, captions: scriptData.captions });
       updateProgress('script', 'complete');
       
-      // Step 2: Generate image
+      // Step 2: Generate images (3-4 ta)
       currentStep = 'image';
       updateProgress('image', 'running');
-      const imageB64 = await generateImage(scriptData.imagePrompt);
-      const imageUrl = `data:image/jpeg;base64,${imageB64}`;
-      setReelContent(prev => ({ ...prev, imageUrl }));
+      const imagesB64 = await generateImage(scriptData.imagePrompt, 4);
+      const imageUrls = imagesB64.map(base64 => `data:image/png;base64,${base64}`);
+      setReelContent(prev => ({ ...prev, imageUrls }));
       updateProgress('image', 'complete');
 
       // Step 3: Generate audio
@@ -59,6 +63,28 @@ const App: React.FC = () => {
       setStatus('ERROR');
     }
   }, [topic, status]);
+
+  const handleNewsSelect = useCallback((news: any) => {
+    // Yangilik tanlanganida avtomatik fill qilish
+    const newsTopic = `${news.title}. ${news.description}`;
+    setTopic(newsTopic);
+    
+    // Avtomatik reel yaratish
+    setTimeout(() => {
+      handleGenerate();
+    }, 500);
+  }, [handleGenerate]);
+
+  const handleFootballSelect = useCallback((match: any) => {
+    // Futbol o'yini tanlanganida avtomatik fill qilish
+    const matchTopic = `Bugungi futbol o'yini: ${match.league} - ${match.homeTeam} vs ${match.awayTeam}, ${match.time} da ${match.venue} stadionida o'tkaziladi.`;
+    setTopic(matchTopic);
+    
+    // Avtomatik reel yaratish
+    setTimeout(() => {
+      handleGenerate();
+    }, 500);
+  }, [handleGenerate]);
 
   const isLoading = status === 'GENERATING';
 
@@ -78,6 +104,12 @@ const App: React.FC = () => {
         </header>
 
         <main className="space-y-8">
+          {/* Bugungi yangiliklar */}
+          <NewsSelector onSelectNews={handleNewsSelect} />
+
+          {/* Bugungi futbol o'yinlari */}
+          <FootballMatches onSelectMatch={handleFootballSelect} />
+
           <div className="bg-slate-800/50 p-6 rounded-lg shadow-lg border border-slate-700">
             <label htmlFor="topic-input" className="block text-lg font-medium text-slate-300 mb-2">
               Reel Mavzusi
@@ -124,14 +156,15 @@ const App: React.FC = () => {
             </div>
           )}
 
-          {status === 'COMPLETE' && reelContent?.imageUrl && reelContent.audioB64 && (
+          {status === 'COMPLETE' && reelContent?.imageUrls && reelContent.imageUrls.length > 0 && reelContent.audioB64 && (
             <div className="space-y-6">
                 <h2 className="text-2xl font-bold text-center">Sizning Reelingiz Tayyor!</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                     <div className="lg:col-span-1">
                         <ReelPreview 
-                            imageUrl={reelContent.imageUrl} 
-                            audioB64={reelContent.audioB64} 
+                            imageUrls={reelContent.imageUrls} 
+                            audioB64={reelContent.audioB64}
+                            captions={reelContent.captions}
                         />
                     </div>
                     <div className="lg:col-span-2 bg-slate-800/50 p-6 rounded-lg border border-slate-700 space-y-4">
@@ -142,6 +175,10 @@ const App: React.FC = () => {
                         <div>
                             <h3 className="text-lg font-semibold text-cyan-400">Ssenariy</h3>
                             <p className="text-slate-300 whitespace-pre-wrap">{reelContent.script}</p>
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold text-cyan-400">Yaratilgan rasmlar</h3>
+                            <p className="text-slate-400 text-sm">{reelContent.imageUrls.length} ta turli rasm</p>
                         </div>
                     </div>
                 </div>

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Maxfiy Ma'lumotlar
+.env
+insta_session.json
+
+# Vaqtinchalik Fayllar
+temp_image.png
+temp_audio.wav
+final_video.mp4
+
+# Loglar
+bot.log
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

@@ -12,6 +12,7 @@ export interface ProgressStep {
 export interface ReelContent {
   script: string;
   imagePrompt: string;
-  imageUrl: string;
+  imageUrls: string[]; // Bir nechta rasm
   audioB64: string;
+  captions?: string[]; // Video sarlavhalari (har bir rasm uchun)
 }
